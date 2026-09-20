@@ -16,7 +16,7 @@ def bricks_overlap(brick1: Brick, brick2: Brick, dimension:int=DIMENSION) -> boo
     return touch_type(brick1, brick2, dimension=dimension) == OVERLAPPING
 
 
-def test_no_overlaps_in_building(test_building_temp: Building, dimension:int= DIMENSION):
+def check_no_overlaps_in_building(test_building_temp: Building, dimension:int= DIMENSION):
     """Test that the built building has no overlapping bricks."""
     bricks_list = list(test_building_temp)
     overlapping_pairs = []
@@ -47,4 +47,4 @@ if __name__ == "__main__":
     print("test building is: ", test_building)
     print("")
 
-    test_no_overlaps_in_building(test_building)
+    check_no_overlaps_in_building(test_building)
