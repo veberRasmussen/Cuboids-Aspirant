@@ -8,19 +8,22 @@ def random_builder(
         number_random_bricks: int,
         grid_size: int = 10,
         directions: set[BrickDirection] = MY_DIRECTIONS,
-        dimension:int = DIMENSION
+        dimension: int = DIMENSION
 ) -> Building:
 
     building: Building = set()
     directions_list = list(directions)
-    max_attempts = number_of_bricks * 5
 
-    attempts = 0
+    current_grid_size = grid_size
+    failed_attempts = 0
 
-    while len(building) < number_of_bricks and attempts < max_attempts:
-        attempts += 1
+    while len(building) < number_of_bricks:
 
-        root = (random.randint(0, grid_size - 1),random.randint(0, grid_size - 1),random.randint(0, grid_size - 1))
+        root = tuple(
+            random.randint(0, current_grid_size - 1)
+            for _ in range(dimension)
+        )
+
         direction = random.choice(directions_list)
         brick = root + direction
 
@@ -31,5 +34,13 @@ def random_builder(
 
         if not overlaps:
             building.add(brick)
+            failed_attempts = 0
+        else:
+            failed_attempts += 1
+
+        # If placement is becoming difficult, enlarge the grid.
+        if failed_attempts >= 100:
+            current_grid_size += 1
+            failed_attempts = 0
 
     return building

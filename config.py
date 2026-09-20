@@ -1,10 +1,11 @@
 from itertools import permutations
 from pathlib import Path
 
+
 """Global configuration parameters."""
 
 # Canonical setup
-CANONICAL_DIRECTION = (4, 2, 1)
+CANONICAL_DIRECTION = (12, 6, 2)
 #CANONICAL_DIRECTION = (2, 1, 1)
 DIMENSION:int = len(CANONICAL_DIRECTION)
 CHI = 2
@@ -15,6 +16,7 @@ DEFAULT_GRID_SIZE = 10
 DEFAULT_NUM_BRICKS = 50
 DEFAULT_NUM_RANDOM_INIT = 10
 
+RANDOM_SEED = 42
 # storage path
 STORAGE_PATH = Path(__file__).parent / "building_storage"
 

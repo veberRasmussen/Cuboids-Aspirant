@@ -1,14 +1,15 @@
 from config import MY_DIRECTIONS, BrickDirection, Building, DIMENSION
 
 #import of builders
-# from builders.examples.naive_builder import naive_builder
-# from builders.examples.random_builder import random_builder
+from builders.examples.greedy_builder.greedy_builder_modified import greedy_builder_modified
+from builders.examples.naive_builder import naive_builder
+from builders.examples.random_builder import random_builder
 from builders.examples.greedy_builder.greedy_builder import greedy_builder as greedy_builder
 
 
 
 # CHANGE THIS LINE TO SELECT WHICH BUILDER TO USE
-ACTIVE_BUILDER = greedy_builder
+ACTIVE_BUILDER = greedy_builder_modified
 """
 Options: 
     naive_builder, 

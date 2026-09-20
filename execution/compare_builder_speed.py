@@ -1,6 +1,10 @@
 import time
+
+from builders.examples.greedy_builder.greedy_builder_modified import greedy_builder_modified as greedy_builder_modified
 from builders.examples.naive_builder import naive_builder as naive_builder
 from builders.examples.greedy_builder.greedy_builder import greedy_builder as greedy_builder
+from builders.examples.random_builder import random_builder as random_builder
+from builders.examples.random_builder_modified import random_builder_modified as random_builder_modified
 from config import MY_DIRECTIONS
 
 
@@ -8,13 +12,13 @@ from config import MY_DIRECTIONS
 # CONFIGURATION
 # ============================================================================
 NUMBER_OF_RANDOM_BRICKS = 5
-INITIAL_GRID = 10
+INITIAL_GRID = 20
 TEST_RUNS = [5, 10, 50, 100, 200, 300, 400, 500]
 RUNS_PER_TEST = 10
 
 builders = {
-    "Greedy Builder": greedy_builder,
-    "Naive Builder": naive_builder
+    "Greedy Builder": greedy_builder_modified,
+    "Greedy Builder Modified":greedy_builder_modified
 }
 # ============================================================================
 
