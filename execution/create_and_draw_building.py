@@ -22,19 +22,13 @@ INITIAL_GRID = 10
 def main():
     """Create, analyze, and visualize a building."""
 
-    print("\n" + "=" * 70)
-    print("BUILDING and COLOURING")
-    print("=" * 70)
-
     # Create building
-    print("\nCreating building...")
     building = create_building(
         NUMBER_OF_BRICKS,
         NUMBER_OF_RANDOM_BRICKS,
         INITIAL_GRID,
         MY_DIRECTIONS
     )
-    print(f"Building created with {len(building)} bricks")
 
     # Extract critical if requested
     if MAKE_CRITICAL:
@@ -43,18 +37,10 @@ def main():
         print(f"Critical building has {len(building)} bricks")
 
     # Compute coloring
-    print("\nComputing coloring...")
     colouring = colour_building(building)
     chromatic_number, color_map = colouring
-    print(f"Chromatic number: {chromatic_number}")
-    print(f"Colour map: {color_map}")
-
-    print("\n" + "=" * 70)
-    print("VISUALIZATION")
-    print("=" * 70)
 
     # Draw building
-    print("\nDrawing 3D building...")
     draw_building(color_map)
 
     if DRAW_GRAPH:

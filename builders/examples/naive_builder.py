@@ -10,8 +10,12 @@ def naive_builder(
 ) -> Building:
     building: set[Brick] = set()
     my_direction = list(directions)[0]
-    for i in range(number_of_bricks):
+    for i in range(round(number_of_bricks/2)):
         root = (0,0,i*my_direction[2])
+        brick = root+my_direction
+        building.add(brick)
+    for i in range(round(number_of_bricks/2)):
+        root = (0,4,i*my_direction[2])
         brick = root+my_direction
         building.add(brick)
     return building
