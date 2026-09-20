@@ -51,8 +51,8 @@
    c. If you keep only the largest component, could this reduce the building's
       chromatic number? Look at what `extract_critical` does, describe an algorithm that do es not risk reducing the chromatic number, only doing one colouring.
 
-   **Task:** Decide on your own approach, balancing cost against the risk of losing
-   structure. Implement it, and justify your choice.
+      **Task:** Decide on your own approach, balancing cost against the risk of losing
+      structure. Implement it, and justify your choice.
 
 ### Improving the greedy builder
 
