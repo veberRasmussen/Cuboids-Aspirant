@@ -1,0 +1,1 @@
+"""Dimere i vilkårlig dimension."""

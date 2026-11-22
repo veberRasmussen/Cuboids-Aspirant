@@ -1,0 +1,10 @@
+# Lokale miljøer, caches og resultater
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+outputs/*
+*.class
+*.exe
+projects/lego_counting/compiled/build/
+!outputs/README.md

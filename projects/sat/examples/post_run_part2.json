@@ -1,0 +1,32 @@
+{
+  "teams": [
+    "Hold 1",
+    "Hold 2",
+    "Hold 3",
+    "Hold 4"
+  ],
+  "stations": [
+    "A",
+    "B",
+    "C"
+  ],
+  "rounds": 3,
+  "required_counts": [
+    [
+      2,
+      1,
+      1
+    ],
+    [
+      1,
+      2,
+      1
+    ],
+    [
+      1,
+      1,
+      2
+    ]
+  ],
+  "allow_repeat_meetings": false
+}

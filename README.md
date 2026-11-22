@@ -1,5 +1,11 @@
 # Cuboids
 
+## Undervisningsforløb II
+
+Se [COURSE_II.md](COURSE_II.md) for opsætning, elevskabeloner og
+kørselskommandoer til nedarvede farvninger og de tre projekter.
+Skabelonerne indeholder ikke opgavernes løsninger.
+
 A Python project for generating, analysing, colouring, and visualising
 buildings made from congruent cuboids.
 
