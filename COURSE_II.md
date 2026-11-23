@@ -27,6 +27,7 @@ working directory. Kør som **modul**, fx `periodic_colouring.execute_periodic_c
 | Fælles: nedarvede farvninger | `periodic_colouring/` | `python -m periodic_colouring.execute_periodic_colouring` |
 | SAT: Sudoku | `projects/sat/` | `python -m projects.sat.run_sudoku` |
 | SAT: posteløb | `projects/sat/` | `python -m projects.sat.run_post_run` |
+| SAT: bonus, egen solver | `projects/sat/` | `python -m projects.sat.run_solver_comparison` |
 | Dimere: builder | `projects/dimers/` | `python -m projects.dimers.run_builder` |
 | Dimere: vektorsøgning | `projects/dimers/` | `python -m projects.dimers.run_search` |
 | LEGO: optælling | `projects/lego_counting/` | `python -m projects.lego_counting.run_count` |

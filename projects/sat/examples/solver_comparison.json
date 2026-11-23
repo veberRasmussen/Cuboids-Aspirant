@@ -1,0 +1,10 @@
+{
+  "repeats": 3,
+  "pysat_solver": "g3",
+  "cases": [
+    {"name": "tre_variable", "clauses": [[1, 2], [-1, 2], [-2, 3]]},
+    {"name": "modstrid", "clauses": [[1], [-1]]},
+    {"name": "ingen_krav", "clauses": []},
+    {"name": "tom_klausul", "clauses": [[]]}
+  ]
+}
