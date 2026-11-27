@@ -11,7 +11,7 @@ from common.buildings.extract_critical import extract_critical
 # ============================================================================
 # CONFIGURATION
 # ============================================================================
-MAKE_CRITICAL = False
+MAKE_CRITICAL = True
 DRAW_GRAPH = True
 NUMBER_OF_BRICKS = 50
 NUMBER_OF_RANDOM_BRICKS = 4
