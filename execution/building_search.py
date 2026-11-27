@@ -13,7 +13,7 @@ from config import MY_DIRECTIONS
 NUMBER_OF_BRICKS = 50
 NUMBER_OF_RANDOM_BRICKS = 3
 INITIAL_GRID = 10
-CHROMATIC_NUMBER_GOAL = 4
+CHROMATIC_NUMBER_GOAL = 6
 MAX_ATTEMPTS = 100
 # ============================================================================
 
