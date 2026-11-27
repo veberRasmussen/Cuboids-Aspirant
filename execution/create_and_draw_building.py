@@ -45,7 +45,7 @@ def main():
 
     if DRAW_GRAPH:
         # Draw graph
-        print("Drawing contact graph...")
+        print("Drawing contact graph... ")
         graph = graph_from_building(building)
         draw_graph(graph, color_map)
 
