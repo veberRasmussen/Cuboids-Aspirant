@@ -12,7 +12,7 @@ from common.buildings.extract_critical import extract_critical
 # CONFIGURATION
 # ============================================================================
 MAKE_CRITICAL = False
-DRAW_GRAPH = False
+DRAW_GRAPH = True
 NUMBER_OF_BRICKS = 50
 NUMBER_OF_RANDOM_BRICKS = 4
 INITIAL_GRID = 10
@@ -48,11 +48,6 @@ def main():
         print("Drawing contact graph...")
         graph = graph_from_building(building)
         draw_graph(graph, color_map)
-
-    print("\n" + "=" * 70)
-    print("finished")
-    print("=" * 70 + "\n")
-
 
 if __name__ == "__main__":
     main()

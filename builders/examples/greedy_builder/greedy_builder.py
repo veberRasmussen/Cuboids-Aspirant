@@ -1,29 +1,7 @@
-"""
-Search for buildings whose contact graphs have a high chromatic number.
-
-Main ideas:
-    1. Build many different candidate buildings.
-    2. Use a stochastic top-k greedy construction so the search does not
-       repeatedly follow exactly the same local choices.
-    3. Evaluate each building with:
-           lower_bound = exact maximum clique size
-           upper_bound = best multi-start DSATUR colouring found
-       hence:
-           lower_bound <= chi(G) <= upper_bound
-    4. Keep a pool of the most promising unresolved buildings.
-    5. At the end, run an exact DSATUR branch-and-bound chromatic search
-       on that pool, subject to a time limit per finalist.
-
-The function greedy_builder() keeps the same basic public API as the
-original version and returns only the best Building.
-"""
-
 import itertools
 import math
 import random
 import time
-
-import networkx as nx
 
 from config import (
     BrickDirection,
@@ -43,10 +21,6 @@ from common.coloring_engine.satisfiability.colour_building import (
     colour_building,
 )
 
-from common.graphs.graph_from_building import (
-    graph_from_building,
-)
-
 
 # ============================================================
 # SEARCH SETTINGS
@@ -55,16 +29,8 @@ from common.graphs.graph_from_building import (
 # More attempts are useful now that the construction is stochastic.
 NUMBER_OF_BUILDING_ATTEMPTS = 10
 
-# Multi-start DSATUR upper bound for every building.
+# Multi-start DSATUR colouring for every building.
 NUMBER_OF_COLOURING_ATTEMPTS = 10
-
-# Number of most-promising unresolved buildings to inspect with
-# the exact branch-and-bound chromatic solver.
-FINALIST_POOL_SIZE = round(NUMBER_OF_BUILDING_ATTEMPTS * 0.2)
-
-# Maximum wall-clock time spent on ONE exact finalist.
-# Set to None for no time limit.
-EXACT_TIME_LIMIT_SECONDS = None
 
 
 # ============================================================
@@ -75,9 +41,9 @@ DENSE_PHASE_RATIO = 0.15
 
 MIN_CONTACTS_FOR_PRIORITY = 4
 
-# Rather than choosing only among perfect ties, choose randomly from
-# the best few candidates. This creates genuinely different buildings
-# while keeping the local heuristic strong.
+# Rather than choosing only among perfect ties, choose randomly
+# from the best few candidates. This creates genuinely different
+# buildings while keeping the local heuristic strong.
 RANDOM_TOP_K = 5
 
 
@@ -358,7 +324,10 @@ def choose_candidate(
         for candidate in candidate_list
     ]
 
-    scored.sort(key=lambda item: (item[0], repr(item[1])), reverse=True)
+    scored.sort(
+        key=lambda item: (item[0], repr(item[1])),
+        reverse=True
+    )
 
     top_k = max(1, min(RANDOM_TOP_K, len(scored)))
 
@@ -553,193 +522,24 @@ def _build_single_building(
 
 
 # ============================================================
-# MAXIMUM CLIQUE LOWER BOUND
-# ============================================================
-
-def maximum_clique_size(graph) -> int:
-    """Return the exact maximum clique size of a NetworkX graph."""
-
-    if graph.number_of_nodes() == 0:
-        return 0
-
-    best = 0
-
-    # NetworkX's Bron-Kerbosch implementation is exact. For the intended
-    # graph sizes in this project (e.g. ~50 bricks), this is usually a useful
-    # and much cheaper certificate than exact chromatic search.
-    for clique in nx.find_cliques(graph):
-        if len(clique) > best:
-            best = len(clique)
-
-    return best
-
-
-# ============================================================
-# EXACT DSATUR BRANCH-AND-BOUND
-# ============================================================
-
-def exact_chromatic_number(
-        graph,
-        lower_bound: int,
-        upper_bound: int,
-        time_limit_seconds: float | None = EXACT_TIME_LIMIT_SECONDS
-) -> tuple[int, bool]:
-    """
-    Attempt to determine chi(G) exactly using DSATUR branch-and-bound.
-
-    Returns:
-        (best_upper_bound_found, exact)
-
-    If the search finishes, the returned number is the exact chromatic
-    number. If the time limit is reached, the returned number is still a
-    valid upper bound, but exact=False.
-    """
-
-    if graph.number_of_nodes() == 0:
-        return 0, True
-
-    if lower_bound >= upper_bound:
-        return upper_bound, True
-
-    nodes = list(graph.nodes())
-    adjacency = {
-        node: set(graph.neighbors(node))
-        for node in nodes
-    }
-    degrees = {
-        node: len(adjacency[node])
-        for node in nodes
-    }
-
-    colours: dict = {}
-    best = upper_bound
-    deadline = (
-        None
-        if time_limit_seconds is None
-        else time.perf_counter() + time_limit_seconds
-    )
-
-    timed_out = False
-
-    def choose_vertex() -> object:
-        """DSATUR vertex selection."""
-
-        uncoloured = [
-            node
-            for node in nodes
-            if node not in colours
-        ]
-
-        def key(node):
-            saturation = len({
-                colours[neighbour]
-                for neighbour in adjacency[node]
-                if neighbour in colours
-            })
-            return saturation, degrees[node], repr(node)
-
-        return max(uncoloured, key=key)
-
-    def search(used_colours: int) -> None:
-        nonlocal best, timed_out
-
-        if timed_out:
-            return
-
-        if deadline is not None and time.perf_counter() >= deadline:
-            timed_out = True
-            return
-
-        if not any(node not in colours for node in nodes):
-            if used_colours < best:
-                best = used_colours
-            return
-
-        # Any completion from this node uses at least used_colours colours.
-        if used_colours >= best:
-            return
-
-        vertex = choose_vertex()
-
-        forbidden = {
-            colours[neighbour]
-            for neighbour in adjacency[vertex]
-            if neighbour in colours
-        }
-
-        # Try existing colours first. Colour labels are symmetric, so this
-        # explores every relevant partition while avoiding duplicate labels.
-        for colour in range(used_colours):
-            if colour in forbidden:
-                continue
-
-            colours[vertex] = colour
-            search(used_colours)
-            del colours[vertex]
-
-            if timed_out:
-                return
-
-        # Try introducing exactly one new colour. We never need to try two
-        # different "new" labels because they are equivalent under colour
-        # permutation.
-        new_colour = used_colours
-
-        if new_colour in forbidden:
-            # This branch is only possible when all lower colour labels are
-            # already represented in forbidden; using a new label is still
-            # legal because it is not used by any neighbour.
-            pass
-
-        if used_colours + 1 < best:
-            colours[vertex] = new_colour
-            search(used_colours + 1)
-            del colours[vertex]
-
-    search(0)
-
-    return best, not timed_out
-
-
-# ============================================================
 # EVALUATION
 # ============================================================
 
 def evaluate_building(
         building: Building,
         colouring_attempts: int,
-        colouring_seed: int,
-        exact_time_limit_seconds: float | None
+        colouring_seed: int
 ) -> dict:
-    """Evaluate one building and return useful search statistics."""
+    """Evaluate one building using multi-start DSATUR colouring."""
 
-    graph = graph_from_building(building)
-
-    lower_bound = maximum_clique_size(graph)
-
-    upper_bound, _ = colour_building(
+    chromatic_estimate, _ = colour_building(
         building,
         number_of_attempts=colouring_attempts,
         seed=colouring_seed
     )
 
-    exact_number = None
-    exact = False
-
-    # A matching clique and colouring bound already proves chi exactly.
-    if lower_bound == upper_bound:
-        exact_number = lower_bound
-        exact = True
-
-    # For unresolved graphs, exact solving is intentionally deferred to the
-    # finalist pool. This keeps the main stochastic search fast.
     return {
-        "graph": graph,
-        "lower_bound": lower_bound,
-        "upper_bound": upper_bound,
-        "exact_number": exact_number,
-        "exact": exact,
-        "exact_time_limit_seconds": exact_time_limit_seconds,
+        "chromatic_estimate": chromatic_estimate,
     }
 
 
@@ -760,13 +560,9 @@ def greedy_builder(
 
     Search strategy:
         * stochastic greedy construction for diversity
-        * exact maximum clique lower bound
-        * multi-start DSATUR upper bound
-        * exact DSATUR chromatic search on finalists
+        * multi-start DSATUR colouring
 
-    The final building is selected from the strongest candidates after the
-    exact finalist phase. If a finalist times out, its returned value is
-    treated only as an upper bound; no unsupported exact claim is made.
+    The building with the highest colouring found is returned.
     """
 
     start_time = time.perf_counter()
@@ -779,17 +575,8 @@ def greedy_builder(
 
     master_rng = random.Random(seed)
 
-    # Top candidates according to potential. Store a bounded pool rather
-    # than every building, because a building is a set of bricks and can be
-    # relatively large.
-    finalists: list[dict] = []
-
-    best_promising_building: Building | None = None
-    best_promising_key = None
-    best_promising_stats: dict | None = None
-
-    confirmed_best_building: Building | None = None
-    confirmed_best_chromatic = -1
+    best_building: Building | None = None
+    best_chromatic_estimate = -1
 
     for attempt in range(1, number_of_attempts + 1):
 
@@ -808,166 +595,23 @@ def greedy_builder(
         stats = evaluate_building(
             building=building,
             colouring_attempts=colouring_attempts,
-            colouring_seed=colouring_seed,
-            exact_time_limit_seconds=EXACT_TIME_LIMIT_SECONDS
+            colouring_seed=colouring_seed
         )
 
-        lower_bound = stats["lower_bound"]
-        upper_bound = stats["upper_bound"]
+        chromatic_estimate = stats["chromatic_estimate"]
 
-        # Higher upper bound means more room for a high chi. Higher lower
-        # bound is the stronger certificate; the gap is used as a tie-break.
-        promising_key = (
-            upper_bound,
-            lower_bound,
-            -(upper_bound - lower_bound),
-        )
+        if chromatic_estimate > best_chromatic_estimate:
+            best_chromatic_estimate = chromatic_estimate
+            best_building = building
 
-        is_new_promising = (
-            best_promising_key is None
-            or promising_key > best_promising_key
-        )
-
-        if is_new_promising:
-            best_promising_key = promising_key
-            best_promising_building = building
-            best_promising_stats = stats
-
-        if stats["exact"]:
-            exact_number = stats["exact_number"]
-
-            if exact_number > confirmed_best_chromatic:
-                confirmed_best_chromatic = exact_number
-                confirmed_best_building = building
-
-        # Keep candidates with high potential. A candidate with a high upper
-        # bound is worth exact inspection even when its clique is smaller.
-        finalist_entry = {
-            "building": building,
-            "stats": stats,
-            "attempt": attempt,
-            "building_seed": building_seed,
-            "colouring_seed": colouring_seed,
-        }
-
-        finalists.append(finalist_entry)
-        finalists.sort(
-            key=lambda item: (
-                item["stats"]["upper_bound"],
-                item["stats"]["lower_bound"],
-                -(
-                    item["stats"]["upper_bound"]
-                    - item["stats"]["lower_bound"]
-                ),
-            ),
-            reverse=True
-        )
-        del finalists[FINALIST_POOL_SIZE:]
-
-    # ========================================================
-    # EXACT FINALIST PHASE
-    # ========================================================
-
-    exact_results = []
-
-    for index, finalist in enumerate(finalists, start=1):
-
-        building = finalist["building"]
-        stats = finalist["stats"]
-
-        lower_bound = stats["lower_bound"]
-        upper_bound = stats["upper_bound"]
-
-        # If this building cannot beat the best certified answer, there is no
-        # reason to spend exact-search time on it.
-        if upper_bound <= confirmed_best_chromatic:
-            exact_results.append({
-                **finalist,
-                "exact_number": (
-                    lower_bound
-                    if lower_bound == upper_bound
-                    else None
-                ),
-                "exact": lower_bound == upper_bound,
-            })
-            continue
-
-        exact_number, exact = exact_chromatic_number(
-            graph=stats["graph"],
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            time_limit_seconds=EXACT_TIME_LIMIT_SECONDS
-        )
-
-        finalist["stats"]["exact_number"] = (
-            exact_number if exact else None
-        )
-        finalist["stats"]["exact"] = exact
-        finalist["stats"]["exact_search_result"] = exact_number
-
-        exact_results.append(finalist)
-
-        if exact and exact_number > confirmed_best_chromatic:
-            confirmed_best_chromatic = exact_number
-            confirmed_best_building = building
-
-    # ========================================================
-    # CHOOSE FINAL BUILDING
-    # ========================================================
-
-    if confirmed_best_building is not None:
-        best_building = confirmed_best_building
-        final_status = "confirmed exact chromatic number"
-        final_value = confirmed_best_chromatic
-    elif exact_results:
-        # No exact result was found, so return the most promising finalist.
-        best_entry = max(
-            exact_results,
-            key=lambda item: (
-                item["stats"]["upper_bound"],
-                item["stats"]["lower_bound"],
-                -(
-                    item["stats"]["upper_bound"]
-                    - item["stats"]["lower_bound"]
-                ),
-            )
-        )
-        best_building = best_entry["building"]
-        final_status = "best unresolved upper bound"
-        final_value = best_entry["stats"]["upper_bound"]
-    elif best_promising_building is not None:
-        best_building = best_promising_building
-        final_status = "best unresolved upper bound"
-        final_value = best_promising_stats["upper_bound"]
-    else:
+    if best_building is None:
         raise RuntimeError(
             "The greedy builder did not produce a building."
         )
 
-    # Re-evaluate the selected building so the printed final statistics are
-    # directly tied to the returned object.
-    final_graph = graph_from_building(best_building)
-    final_lower = maximum_clique_size(final_graph)
-    final_upper, _ = colour_building(
-        best_building,
-        number_of_attempts=colouring_attempts,
-        seed=master_rng.randrange(0, 2**63)
-    )
-
-    final_exact = None
-
-    if final_lower == final_upper:
-        final_exact = final_lower
-
     print(f"Building attempts: {number_of_attempts}")
     print(f"Colouring attempts per building: {colouring_attempts}")
-
-    if final_exact is not None:
-        print(f"Final exact chromatic number: {final_exact}")
-    else:
-        print("Final exact chromatic number: not proven")
-
-    print(f"Chromatic number: {final_value}")
+    print(f"Best colouring found: {best_chromatic_estimate}")
     print(
         f"Total time: "
         f"{time.perf_counter() - start_time:.4f}s"

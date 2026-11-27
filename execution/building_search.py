@@ -13,8 +13,8 @@ from config import MY_DIRECTIONS
 NUMBER_OF_BRICKS = 50
 NUMBER_OF_RANDOM_BRICKS = 3
 INITIAL_GRID = 10
-CHROMATIC_NUMBER_GOAL = 4
-MAX_ATTEMPTS = 100
+CHROMATIC_NUMBER_GOAL = 6
+MAX_ATTEMPTS = 10
 # ============================================================================
 
 def find_building_with_chromatic_goal():
@@ -66,4 +66,3 @@ def find_building_with_chromatic_goal():
 
 if __name__ == "__main__":
     find_building_with_chromatic_goal()
-
