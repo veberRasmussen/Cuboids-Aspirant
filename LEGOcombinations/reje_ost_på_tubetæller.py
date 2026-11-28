@@ -1,6 +1,7 @@
 from LEGOcombinations.brick_connectivity import top_brick_connectivity
 from common.bricks.touching_bricks import touching_bricks
 from config import MY_DIRECTIONS
+from LEGOcombinations.identical_buildings_detector import canonical_building_up_to_symmetry
 
 brick = (0,0,0,4,2,1)
 
@@ -17,15 +18,15 @@ def bricks_on_top(brick):
     return top_bricks
 
 def bricks_on_top_minus_copies(brick):
-    brick_count = 0
-    bricks_list = []
+    unique_buildings = set()
     for brick_candidate in touching_bricks(brick,3,MY_DIRECTIONS):
         if top_brick_connectivity(brick_candidate,brick):
-            brick_count += 1
-            bricks_list.append(brick_candidate)
-    for brick_candidate in bricks_list:
+            building = {brick, brick_candidate}
+            unique_buildings.add(canonical_building_up_to_symmetry(building))
+    return len(unique_buildings)
 
 
 
-print(bricks_on_top(brick))
+print(bricks_on_top_minus_copies(brick))
+
 
