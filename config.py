@@ -4,16 +4,16 @@ from pathlib import Path
 """Global configuration parameters."""
 
 # Canonical setup
-CANONICAL_DIRECTION = (4, 2, 1)
+CANONICAL_DIRECTION = (5, 3, 7)
 #CANONICAL_DIRECTION = (2, 1, 1)
 DIMENSION:int = len(CANONICAL_DIRECTION)
 CHI = 2
 CANONICAL_BRICK = (0,) * DIMENSION + CANONICAL_DIRECTION
 
 # Grid and building defaults
-DEFAULT_GRID_SIZE = 10
-DEFAULT_NUM_BRICKS = 50
-DEFAULT_NUM_RANDOM_INIT = 10
+DEFAULT_GRID_SIZE = 30
+DEFAULT_NUM_BRICKS = 200
+DEFAULT_NUM_RANDOM_INIT = 15
 
 # storage path
 STORAGE_PATH = Path(__file__).parent / "building_storage"
