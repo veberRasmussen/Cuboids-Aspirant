@@ -1,0 +1,112 @@
+─── HJÆLPEFUNKTIONER ───────────────────────────────────
+
+FUNKTION mindst_én(liste af variable):
+    lav ÉN klausul, hvor alle variable i listen står med "eller" imellem
+    RETURNER den klausul
+
+FUNKTION højest_én(liste af variable):
+    for hvert par (a, b) i listen:
+        lav klausul: "ikke a ELLER ikke b"
+    RETURNER alle klausulerne
+
+FUNKTION præcis_én(liste af variable):
+    RETURNER mindst_én(liste) sammen med højest_én(liste)
+
+
+─── NUMMERERING ────────────────────────────────────────
+
+FUNKTION variabel(r, c, d):
+    // betyder: "felt (r,c) indeholder ciffer d"
+    RETURNER 81·(r−1) + 9·(c−1) + d
+
+R = tallene 1 til 9
+
+
+─── REGLERNE ───────────────────────────────────────────
+
+FUNKTION sudoku_klausuler(givne cifre):
+    klausuler = tom liste
+
+    // Regel 1: præcis ét ciffer i hvert felt
+    for hver række r fra 1 til 9:
+        for hver søjle c fra 1 til 9:
+            gruppe = variabel(r, c, d) for hvert d fra 1 til 9
+            tilføj præcis_én(gruppe) til klausuler
+
+    // Regel 2: præcis én forekomst af hvert ciffer i hver række
+    for hver række r fra 1 til 9:
+        for hvert ciffer d fra 1 til 9:
+            gruppe = variabel(r, c, d) for hver søjle c fra 1 til 9
+            tilføj præcis_én(gruppe) til klausuler
+
+    // Regel 3: præcis én forekomst af hvert ciffer i hver søjle
+    for hver søjle c fra 1 til 9:
+        for hvert ciffer d fra 1 til 9:
+            gruppe = variabel(r, c, d) for hver række r fra 1 til 9
+            tilføj præcis_én(gruppe) til klausuler
+
+    // Regel 4: præcis én forekomst af hvert ciffer i hver 3x3-blok
+    for hver blok-række br fra 0 til 2:
+        for hver blok-søjle bc fra 0 til 2:
+            for hvert ciffer d fra 1 til 9:
+                gruppe = variabel(3·br + i, 3·bc + j, d)
+                         for i fra 1 til 3 og j fra 1 til 3
+                tilføj præcis_én(gruppe) til klausuler
+
+    // Givne cifre som enhedsklausuler
+    for hvert givet (r, c, d):
+        tilføj klausul med kun ét led: variabel(r, c, d)
+
+    RETURNER klausuler
+
+
+─── FRA TEKST TIL GIVNE CIFRE ──────────────────────────
+
+FUNKTION tekst_til_givne(tekst):
+    del teksten op i 9 linjer
+    givne = tom liste
+    for hver linje (nummer r, startende fra 0):
+        for hvert tegn i linjen (nummer c, startende fra 0):
+            hvis tegnet IKKE er "." og IKKE er "0":
+                gem (r+1, c+1, tegnet som tal) i givne
+    RETURNER givne
+
+
+─── LØS SUDOKUEN ───────────────────────────────────────
+
+FUNKTION løs(tekst):
+    klausuler = sudoku_klausuler(tekst_til_givne(tekst))
+    giv klausulerne til SAT-solveren
+
+    hvis solveren ikke finder en løsning:
+        RETURNER "ingen løsning" og antal klausuler
+
+    sande = alle variable, som solveren har gjort sande (positive tal)
+
+    for hver række r fra 1 til 9:
+        for hver søjle c fra 1 til 9:
+            ciffer i feltet = det d fra 1 til 9,
+                              hvor variabel(r, c, d) er blandt sande
+    RETURNER gitteret og antal klausuler
+
+
+─── HOVEDPROGRAM ───────────────────────────────────────
+
+puzzle = Sudokuen som tekst (. = tomt felt)
+
+gitter, antal = løs(puzzle)
+skriv "klausuler:" og antal
+for hver række i gitter:
+    skriv rækkens 9 tal på én linje
+
+
+─── TJEK AT LØSNINGEN ER LOVLIG ────────────────────────
+
+for hver række i gitter:
+    tjek at rækken indeholder præcis tallene 1 til 9
+for hver søjle i gitter:
+    tjek at søjlen indeholder præcis tallene 1 til 9
+for hver 3x3-blok i gitter:
+    tjek at blokken indeholder præcis tallene 1 til 9
+hvis alle tjek består:
+    skriv "Løsningen er gyldig"
