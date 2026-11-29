@@ -1,4 +1,4 @@
-from config import Building, Brick, DIMENSION
+from config import Building, Brick
 from common.buildings.move_to_origin import move_building_to_origin
 
 
@@ -22,35 +22,33 @@ def equal_buildings(first: Building, second: Building) -> bool:
     return canonical_building(first) == canonical_building(second)
 
 
-def reflect_building(building: Building, axes: tuple[int, ...]) -> Building:
+def rotate_building_quarter_turn(building: Building) -> Building:
     """
-    Reflect every brick in the building across each axis in axes.
+    Rotate the whole building 90 degrees about the vertical axis.
 
-    Only the chosen axes are flipped; a brick occupying [root, root + extent)
-    on an axis is mirrored to [-root - extent, -root), while its extent and
-    the untouched axes stay the same.
+    This is a proper rotation (the studs keep pointing up): a brick's x and y
+    extents swap, so the footprints (4, 2, 1) and (2, 4, 1) map onto each other.
+    A cell [x, x + dx) x [y, y + dy) turns into [-y - dy, -y) x [x, x + dx).
     """
     return {
-        tuple(
-            -brick[axis] - brick[DIMENSION + axis] if axis in axes else brick[axis]
-            for axis in range(DIMENSION)
-        ) + brick[DIMENSION:]
-        for brick in building
+        (-y - dy, x, z, dy, dx, dz)
+        for x, y, z, dx, dy, dz in building
     }
 
 
 def canonical_building_up_to_symmetry(building: Building) -> tuple[Brick, ...]:
     """
-    Canonical form that is also invariant under a 180-degree rotation about the
-    vertical axis (flipping x and y together). This is a proper rotation, so two
-    buildings sharing this form are the same physical build; mirror images are
-    kept distinct, since a brick cannot be reflected, only rotated.
+    Canonical form that is invariant under the vertical-axis rotation group
+    (0, 90, 180 and 270 degrees) as well as translation. Two buildings that are
+    the same physical build, up to such a rotation, produce the same tuple.
+    Mirror images stay distinct, since a brick can be rotated but not reflected.
     """
-    rotation_axes = [(), (0, 1)]
-    return min(
-        canonical_building(reflect_building(building, axes))
-        for axes in rotation_axes
-    )
+    forms = []
+    rotated = building
+    for _ in range(4):
+        forms.append(canonical_building(rotated))
+        rotated = rotate_building_quarter_turn(rotated)
+    return min(forms)
 
 
 if __name__ == "__main__":
