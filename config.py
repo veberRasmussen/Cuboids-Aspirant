@@ -4,7 +4,7 @@ from pathlib import Path
 """Global configuration parameters."""
 
 # Canonical setup
-CANONICAL_DIRECTION = (4, 2, 1)
+CANONICAL_DIRECTION = (2, 1, 1)
 #CANONICAL_DIRECTION = (2, 1, 1)
 DIMENSION:int = len(CANONICAL_DIRECTION)
 CHI = 2
