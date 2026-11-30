@@ -1,0 +1,57 @@
+START PROGRAM:
+
+  1. INDSTILLINGER (det eneste, brugeren retter)
+       Hold, Poster
+       Starttid, Transporttid
+       Posttid ELLER Sluttid (+ mindste posttid)
+       Standardkapacitet, undtagelser, "kræv fuld kapacitet" (ja/nej)
+       Maks. ekstra runder
+       Valgfrit: Forbudt, Lukket, Lange ture
+
+  2. VALIDER navne og kapacitet (unikke navne, ingen ukendte poster eller hold)
+
+  3. FOR ekstra = 0 TIL maks. ekstra runder:
+
+       R = antal poster + ekstra
+
+       // Tidstagning
+       HVIS Posttid er givet:
+           brug den
+       ELLERS:
+           Posttid = RUND_NED((Sluttid - Starttid - (R-1) * Transporttid) / R)
+           HVIS Posttid < mindste posttid: STOP med fejl
+       FOR r = 1 TIL R:
+           Rundestart[r] = Starttid + (r-1) * (Posttid + Transporttid)
+           Rundeslut[r]  = Rundestart[r] + Posttid
+
+       // Hurtigt matematiktjek
+       HVIS der ikke er pladser nok: PRØV næste antal runder
+
+       // Byg logisk formel (CNF)
+       DEFINER X(hold, post, runde) = SAND, hvis holdet er på posten i runden
+
+       TILFØJ REGLER:
+           Hvert hold er på HØJST én post pr. runde
+           Hver åben post har HØJST sin kapacitet pr. runde
+               (PRÆCIS kapaciteten, hvis "kræv fuld kapacitet")
+           Hvert hold besøger hver post PRÆCIS én gang
+           Forbudte kombinationer og lukkede poster sættes til FALSK
+           Lange ture: holdet må ikke besøge de to poster så tæt
+               på hinanden, at turen ikke kan nås
+
+       // Løs
+       SEND formel til SAT-løser (Glucose3)
+       HVIS løsning findes:
+           UDSKRIV starttid og forventet sluttid
+           UDSKRIV tabel (runde, klokkeslæt, hold pr. post)
+           UDSKRIV rute for hvert hold
+           KONTROLLER løsningen mod reglerne uden SAT
+           STOP
+
+  4. HVIS ingen løsning blev fundet:
+       UDSKRIV "Ingen løsning mulig"
+       HVIS pladsproblem: UDSKRIV hvilke poster eller runder det gælder
+       ELLERS: PRØV uden lange ture / forbud / lukkede poster,
+               og UDSKRIV, hvad der gør løbet muligt
+
+SLUT PROGRAM
