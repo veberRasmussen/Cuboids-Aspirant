@@ -1,0 +1,36 @@
+START PROGRAM:
+  1. HENT input (Hold, Poster, Runder, Regler)
+  2. VALIDER at matematikken går op (f.eks. er der plads nok på posterne?)
+
+  3. OPRET tom logisk formel (CNF)
+  4. DEFINER variabel: X(hold, post, runde) er SAND, hvis holdet er på posten i den runde
+
+  5. TILFØJ REGLER TIL FORMEL:
+
+     FOR HVERT hold:
+       FOR HVER runde:
+         Holdet skal være på PRÆCIS én post (eller holde pause)
+
+     FOR HVER post:
+       FOR HVER åben runde:
+         Antal hold på posten skal være LIG MED postens kapacitet
+
+     FOR HVERT hold:
+       FOR HVER rigtig post:
+         Holdet skal besøge posten PRÆCIS én gang i løbet af løbet
+
+     FOR HVER forbudt kombination (eller lukket post):
+       Sæt X(hold, post, runde) til FALSK
+
+     FOR HVERT par af poster med for lang transporttid:
+       HVIS et hold er på Post A i runde R:
+         Så MÅ holdet IKKE være på Post B i runde R + 1
+
+  6. SEND formel til SAT-Løser (Glucose3)
+
+  7. HVIS løseren siger "JA":
+       Oversæt de SANDE variabler til en tabel
+       UDSKRIV tidsplan
+     ELLERS:
+       UDSKRIV "Ingen løsning mulig"
+SLUT PROGRAM
